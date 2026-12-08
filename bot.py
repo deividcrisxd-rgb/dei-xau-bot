@@ -15,15 +15,21 @@ def enviar(mensaje):
 def webhook():
     data = request.json
     tipo = data.get("tipo", "señal")
-    
     if tipo == "señal":
         direccion = data.get("direccion", "SELL")
         entry = float(data.get("entry", 0))
-        sl = float(data.get("sl", 0))
-        tp1 = float(data.get("tp1", 0))
-        tp2 = float(data.get("tp2", 0))
-        tp3 = float(data.get("tp3", 0))
-        tp4 = float(data.get("tp4", 0))
+        if direccion == "SELL":
+            sl = entry + 30
+            tp1 = entry - 60
+            tp2 = entry - 120
+            tp3 = entry - 180
+            tp4 = entry - 300
+        else:
+            sl = entry - 30
+            tp1 = entry + 60
+            tp2 = entry + 120
+            tp3 = entry + 180
+            tp4 = entry + 300
         emoji = "🔴" if direccion == "SELL" else "🟢"
         mensaje = f"""{emoji} XAUUSD {direccion} - 15m
 
@@ -34,15 +40,12 @@ TP2: {tp2}
 TP3: {tp3}
 TP4: {tp4}"""
         enviar(mensaje)
-    
     elif tipo == "tp":
         tp = data.get("tp", "TP1")
         direccion = data.get("direccion", "")
         enviar(f"✅ {tp} alcanzado en XAUUSD {direccion} 🔥")
-    
     elif tipo == "sl":
         enviar(f"❌ SL tocado en XAUUSD. Sin problema, siguiente operación.")
-    
     return "OK", 200
 
 @app.route('/')
